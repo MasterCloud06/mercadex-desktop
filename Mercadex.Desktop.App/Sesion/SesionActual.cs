@@ -136,7 +136,11 @@ public static class SesionActual
             {
                 HttpStatusCode.Unauthorized => "Usuario o contraseña incorrectos.",
                 HttpStatusCode.TooManyRequests => "Demasiados intentos. Espera unos minutos y vuelve a intentar.",
-                HttpStatusCode.ServiceUnavailable => "El inicio de sesión no está configurado en el servidor.",
+                // Render responde 502/503/504 sin cuerpo cuando el servicio está dormido,
+                // reiniciando o caído. Si es la propia API la que responde 503 (por ejemplo,
+                // autenticación sin configurar), su "mensaje" reemplaza este texto más abajo.
+                HttpStatusCode.ServiceUnavailable or HttpStatusCode.BadGateway or HttpStatusCode.GatewayTimeout =>
+                    "El servidor no está disponible en este momento. Intenta de nuevo en unos minutos.",
                 _ => $"No se pudo completar (error {(int)respuesta.StatusCode})."
             };
 

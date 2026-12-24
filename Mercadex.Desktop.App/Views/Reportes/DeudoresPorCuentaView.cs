@@ -291,7 +291,7 @@ public sealed class DeudoresPorCuentaView : UserControl
 
         NuevaPagina();
         g!.DrawString("ASOCIACIÓN DE COMERCIANTES 13 DE JULIO", fAsociacion, XBrushes.Black, new XRect(margen, y, ancho, 12), XStringFormats.TopLeft);
-        g.DrawString($"Fecha: {DateTime.Today.ToString("dd/MM/yyyy", Bo)}", fTexto, XBrushes.Black, new XRect(margen, y, ancho, 12), XStringFormats.TopRight);
+        g.DrawString($"Fecha: {DateTime.Now.ToString("dd/MM/yyyy", Bo)}   Hora: {DateTime.Now.ToString("HH:mm", Bo)}", fTexto, XBrushes.Black, new XRect(margen, y, ancho, 12), XStringFormats.TopRight);
         y += 18;
         g.DrawString("LISTA DE CORTE", fTitulo, XBrushes.Black, new XRect(margen, y, ancho, 16), XStringFormats.TopCenter);
         y += 22;

@@ -38,4 +38,38 @@ public sealed class ReportePdfTests
             File.Delete(ruta);
         }
     }
+
+    [Fact]
+    public void Cada_reporte_lleva_la_fecha_y_hora_en_que_se_genero()
+    {
+        var r = new Reporte { Titulo = "Deudores", Generado = new DateTime(2026, 11, 27, 17, 5, 0) };
+
+        Assert.Equal("Fecha: 27/11/2026   Hora: 17:05", r.FechaHora);
+        Assert.True((DateTime.Now - new Reporte().Generado).TotalMinutes < 1);
+    }
+
+    [Fact]
+    public void El_excel_termina_con_la_hora_de_generacion()
+    {
+        var r = new Reporte
+        {
+            Titulo = "Deudores",
+            Generado = new DateTime(2026, 11, 27, 17, 5, 0),
+            Columnas = new() { new("Caseta", 1), new("Total Bs", 1, Derecha: true, Numero: true) },
+            Filas = new() { new FilaReporte(new[] { "26", "191,00" }) }
+        };
+        var ruta = Path.Combine(Path.GetTempPath(), $"reporte-{Guid.NewGuid():N}.xlsx");
+        try
+        {
+            ReportePdfService.EscribirExcel(ruta, r);
+            using var zip = System.IO.Compression.ZipFile.OpenRead(ruta);
+            var hoja = zip.Entries.First(e => e.FullName.Contains("sheet1"));
+            using var lector = new StreamReader(hoja.Open());
+            Assert.Contains("Generado el 27/11/2026 a las 17:05", lector.ReadToEnd());
+        }
+        finally
+        {
+            File.Delete(ruta);
+        }
+    }
 }

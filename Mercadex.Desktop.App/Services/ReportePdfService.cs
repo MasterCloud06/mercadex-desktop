@@ -33,6 +33,13 @@ public sealed class Reporte
     public bool PieSoloPagina { get; init; }
 
     public string NombreArchivo { get; init; } = "Reporte";
+
+    /// <summary>Cuándo se generó (al pulsar Generar, no al guardar): sale en cada página.</summary>
+    public DateTime Generado { get; init; } = DateTime.Now;
+
+    /// <summary>«Fecha: 27/11/2026   Hora: 17:05», arriba a la derecha de cada página.</summary>
+    public string FechaHora =>
+        $"Fecha: {Generado.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture)}   Hora: {Generado.ToString("HH:mm", CultureInfo.InvariantCulture)}";
 }
 
 /// <summary>
@@ -132,7 +139,16 @@ public static class ReportePdfService
         var filas = r.Filas.Select(f => f.Celdas.Select((v, i) =>
             i < numericas.Length && numericas[i] && decimal.TryParse(v, NumberStyles.Number, Bo, out var d)
                 ? d.ToString(CultureInfo.InvariantCulture)
-                : v).ToArray());
+                : v).ToArray())
+            .ToList();
+
+        // Última fila: cuándo se generó (pedido de contabilidad), sin tocar las columnas de datos.
+        var pie = new string[r.Columnas.Count];
+        Array.Fill(pie, "");
+        if (pie.Length > 0)
+            pie[0] = $"Generado el {r.Generado.ToString("dd/MM/yyyy", Bo)} a las {r.Generado.ToString("HH:mm", Bo)}";
+        filas.Add(new string[0]);
+        filas.Add(pie);
 
         var hoja = r.Titulo.Length > 31 ? r.Titulo[..31] : r.Titulo;
         PlanillaExcel.EscribirXlsx(ruta, hoja, r.Columnas.Select(c => c.Titulo).ToArray(), filas, anchos, numericas);
@@ -168,7 +184,7 @@ public static class ReportePdfService
         PdfPage pagina = null!;
         double ancho = 0, y = 0;
 
-        var generado = $"Generado el {DateTime.Now.ToString("dd/MM/yyyy HH:mm", Bo)}" +
+        var generado = $"Generado el {r.Generado.ToString("dd/MM/yyyy HH:mm", Bo)}" +
                        (SesionActual.Iniciada ? $" por {SesionActual.Nombre}" : "");
 
         var pesoTotal = r.Columnas.Sum(c => c.Peso);
@@ -229,9 +245,11 @@ public static class ReportePdfService
 
             g.DrawRectangle(azul, 0, 0, pagina.Width.Point, 8);
             g.DrawRectangle(amarillo, 0, 8, 90, 3);
-            // Número de página arriba a la derecha (pedido de contabilidad).
+            // Número de página, fecha y hora de generación arriba a la derecha (pedido de contabilidad).
             g.DrawString($"Página {pdf.PageCount}", fSub, gris,
                 new XRect(margen, 15, ancho, 10), XStringFormats.TopRight);
+            g.DrawString(r.FechaHora, fSub, gris,
+                new XRect(margen, 26, ancho, 10), XStringFormats.TopRight);
             if (!r.PieSoloPagina)
             {
                 g.DrawString($"Mercadex · {r.Titulo}", fPie, gris,

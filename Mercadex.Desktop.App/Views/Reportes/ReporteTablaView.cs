@@ -134,6 +134,13 @@ public abstract class ReporteTablaView : UserControl
             if (c.Derecha)
                 texto.Setters.Add(new Setter(HorizontalAlignmentProperty, HorizontalAlignment.Right));
 
+            // Título de grupo («ESTADO: ANULADO», «FECHA: …»): en la columna angosta
+            // de la izquierda se cortaba en «ESTADO: …»; ahora pasa a la línea siguiente.
+            var tituloGrupo = new DataTrigger { Binding = new Binding(nameof(FilaReporte.Grupo)), Value = true };
+            tituloGrupo.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.None));
+            tituloGrupo.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
+            texto.Triggers.Add(tituloGrupo);
+
             _tabla.Columns.Add(new DataGridTextColumn
             {
                 Header = c.Titulo,

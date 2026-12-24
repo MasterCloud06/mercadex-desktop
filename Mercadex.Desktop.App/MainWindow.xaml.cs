@@ -26,6 +26,7 @@ public partial class MainWindow : Window
 
         Loaded += (_, _) => PlegarMenu(Preferencias.MenuPlegado);
         BtnModoOscuro.Content = Tema.Oscuro ? "Modo claro" : "Modo oscuro";
+        MostrarTiempoBloqueo();
 
         Navegacion.CobroSolicitado += AbrirCobro;
         Navegacion.DeudasSolicitadas += AbrirDeudas;
@@ -245,6 +246,50 @@ public partial class MainWindow : Window
 
         if (respuesta == MessageBoxResult.Yes)
             ((App)Application.Current).CerrarSesion();
+    }
+
+    // ---------------- Tiempo de bloqueo por inactividad ----------------
+
+    private void MostrarTiempoBloqueo() =>
+        BtnTiempoBloqueo.Content = $"Bloqueo: {Preferencias.MinutosBloqueo} min";
+
+    /// <summary>
+    /// Elige cuántos minutos sin usar Mercadex pasan antes de pedir la
+    /// contraseña otra vez. Se guarda en esta computadora y vale desde ya.
+    /// </summary>
+    private void TiempoBloqueo_Click(object sender, RoutedEventArgs e)
+    {
+        var menu = new ContextMenu
+        {
+            PlacementTarget = BtnTiempoBloqueo,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Top
+        };
+
+        menu.Items.Add(new MenuItem
+        {
+            Header = "Bloquear Mercadex después de…",
+            IsEnabled = false
+        });
+
+        foreach (var minutos in Preferencias.OpcionesMinutosBloqueo)
+        {
+            var opcion = new MenuItem
+            {
+                Header = minutos == 60 ? "60 minutos (1 hora)" : $"{minutos} minutos",
+                IsCheckable = true,
+                IsChecked = minutos == Preferencias.MinutosBloqueo
+            };
+
+            opcion.Click += (_, _) =>
+            {
+                Preferencias.MinutosBloqueo = minutos;
+                MostrarTiempoBloqueo();
+            };
+
+            menu.Items.Add(opcion);
+        }
+
+        menu.IsOpen = true;
     }
 
     private void ModoOscuro_Click(object sender, RoutedEventArgs e)

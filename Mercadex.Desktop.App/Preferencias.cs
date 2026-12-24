@@ -18,7 +18,14 @@ public static class Preferencias
         public bool MenuPlegado { get; set; }
 
         public bool ModoOscuro { get; set; }
+
+        public int MinutosBloqueo { get; set; } = MinutosBloqueoPorDefecto;
     }
+
+    /// <summary>Opciones de tiempo sin uso antes de pedir de nuevo la contraseña.</summary>
+    public static readonly int[] OpcionesMinutosBloqueo = { 10, 15, 20, 30, 60 };
+
+    public const int MinutosBloqueoPorDefecto = 15;
 
     private static Datos? _datos;
 
@@ -59,6 +66,22 @@ public static class Preferencias
         set
         {
             Leer().ModoOscuro = value;
+            Guardar();
+        }
+    }
+
+    /// <summary>
+    /// Minutos sin usar el teclado ni el mouse antes de bloquear Mercadex
+    /// en esta computadora. Un valor que no esté entre las opciones vuelve a 15.
+    /// </summary>
+    public static int MinutosBloqueo
+    {
+        get => OpcionesMinutosBloqueo.Contains(Leer().MinutosBloqueo)
+            ? Leer().MinutosBloqueo
+            : MinutosBloqueoPorDefecto;
+        set
+        {
+            Leer().MinutosBloqueo = OpcionesMinutosBloqueo.Contains(value) ? value : MinutosBloqueoPorDefecto;
             Guardar();
         }
     }

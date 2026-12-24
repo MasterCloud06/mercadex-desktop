@@ -96,8 +96,11 @@ public partial class App : Application
 
     // ---------------- Sesión ----------------
 
-    /// <summary>Minutos sin usar el teclado ni el mouse antes de bloquear.</summary>
-    private static readonly TimeSpan TiempoInactividad = TimeSpan.FromMinutes(15);
+    /// <summary>
+    /// Tiempo sin usar el teclado ni el mouse antes de bloquear. Se elige en
+    /// el pie del menú (10, 15, 20, 30 o 60 minutos) y se guarda en esta computadora.
+    /// </summary>
+    private static TimeSpan TiempoInactividad => TimeSpan.FromMinutes(Preferencias.MinutosBloqueo);
 
     private DateTime _ultimaActividadUtc = DateTime.UtcNow;
     private DispatcherTimer? _relojSesion;
